@@ -205,6 +205,18 @@ button:focus-visible{outline:4px solid #7aa8ff;outline-offset:2px}
 .panel details{border-top:2px dashed var(--line);padding:8px 0}
 .panel summary{font-family:"Jua",sans-serif;font-size:19px;cursor:pointer;padding:6px 0}
 .panel details p{margin:4px 0 4px 6px}
+.wcard.ai{background:linear-gradient(135deg,#8e6cf0,#ff7ac8);grid-column:1/-1;min-height:150px}
+.gcard.ai{border-color:#c9b6ff}.gcard.ai .gi{background:#f0eaff}
+.gcard .bk{width:68px;height:68px;border-radius:18px;object-fit:cover;flex:none;background:#fff;border:3px solid #eee}
+.cv{width:100%;max-width:640px;aspect-ratio:640/440;border-radius:26px;background:#fff;box-shadow:var(--shadow);touch-action:none;display:block}
+.pal{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:640px}
+.sw{width:46px;height:46px;border-radius:50%;border:5px solid #fff;box-shadow:0 4px 0 rgba(39,48,90,.2),inset 0 0 0 2px rgba(0,0,0,.08)}
+.sw.on{border-color:var(--ink);transform:scale(1.12)}
+.paper{background:#fff;border-radius:30px;box-shadow:var(--shadow);padding:18px 22px;font-size:clamp(22px,5.4vw,32px);line-height:1.55;text-align:center;max-width:640px;width:100%}
+.paper p{margin:.35em 0}.paper p.old{color:var(--muted);font-size:.78em}.paper img{max-width:100%;border-radius:18px;margin-bottom:6px}
+.opt.txt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(20px,4.8vw,28px);padding:8px 6px;text-align:center;line-height:1.2}
+.opt.txt b{font-size:clamp(46px,12vw,68px);line-height:1;font-weight:400}
+.spin{font-size:72px;animation:bob 1s ease-in-out infinite}
 
 </style>
 </head>
@@ -703,6 +715,10 @@ const GAMES={
   en_sent:{w:'en',t:'문장 만들기',i:'💬',s:'단어로 문장 만들기',make:(lv,st,rc)=>J.sentQuestion(J.EN_SENT,'en',lv,st,rc)},
 };
 const ORDER={ko:['hg_learn','hg_free','hg_make','hg_find','hg_fill','hg_build','hg_sent'],en:['en_learn','en_find','en_first','en_pic','en_match','en_build','en_sent']};
+GAMES.ai_draw={w:'ai',t:'그림 이야기',i:'🎨',s:'그림을 그리면 동화가 돼요',tip:'그림 → 동화'};
+GAMES.ai_story={w:'ai',t:'같이 만드는 동화',i:'📖',s:'고르면서 이야기를 이어 가요',tip:'고르고 이어요'};
+GAMES.ai_book={w:'ai',t:'내 동화책',i:'📚',s:'만든 이야기 다시 보기',tip:'다시 읽어요'};
+ORDER.ai=['ai_draw','ai_story','ai_book'];
 const STK=['🦖','🦕','🚗','🚒','🚂','✈️','🐶','🐱','🐰','🦁','🐘','🦒','🐧','🐢','🚜','🚓','🚑','🚌','🐯','🐻','🐼','🐸','🦋','🐬','🚀','🛵','🚁','🚲','🦊','🐮','🐷','🐵','🦆','🦉','🦄','🐝','🐙','🐳','🌈','🎈','🎁','🍭','🍰','🏆','👑','💎','⭐','🪁','🎠','🛸'];
 const goBack=()=>{ Voice.stop(); clearLater(); const c=curScreen; if(c.name==='game'||c.name==='learn') return world(GAMES[c.gid].w); if(c.name==='world'||c.name==='stickers'||c.name==='parent') return home(); };
 // 폰의 '뒤로 가기' 버튼을 눌러도 앱이 바로 꺼지지 않고 한 화면씩 돌아가요
@@ -720,20 +736,21 @@ function home(){
   const lvOf2=w=>{ const g=ORDER[w].filter(x=>GAMES[x].make); return Math.round(g.reduce((a,x)=>a+lvOf(x),0)/g.length); };
   v.append(h('div',{class:'worlds'},
     h('button',{class:'wcard ko',onclick:()=>{ SFX.tap(); world('ko'); }},h('div',{class:'wbig'},'ㄱㅏ'),h('div',null,h('div',{class:'wt'},'한글 나라'),h('div',{class:'ws'},'ㄱ + ㅏ = 가')),h('div',{class:'wlv'},'🌟 평균 Lv '+lvOf2('ko'))),
-    h('button',{class:'wcard en',onclick:()=>{ SFX.tap(); world('en'); }},h('div',{class:'wbig'},'Aa'),h('div',null,h('div',{class:'wt'},'ABC 나라'),h('div',{class:'ws'},'A 는 Apple 🍎')),h('div',{class:'wlv'},'🌟 평균 Lv '+lvOf2('en')))));
+    h('button',{class:'wcard en',onclick:()=>{ SFX.tap(); world('en'); }},h('div',{class:'wbig'},'Aa'),h('div',null,h('div',{class:'wt'},'ABC 나라'),h('div',{class:'ws'},'A 는 Apple 🍎')),h('div',{class:'wlv'},'🌟 평균 Lv '+lvOf2('en'))),
+    h('button',{class:'wcard ai',onclick:()=>{ SFX.tap(); world('ai'); }},h('div',{class:'wbig'},'✨'),h('div',null,h('div',{class:'wt'},'AI 놀이터'),h('div',{class:'ws'},'그림을 그리면 동화가 돼요')),h('div',{class:'wlv'},'🪄 그림 · 이야기'))));
   const n=Math.min(STK.length,Math.floor(S.stars/4));
   v.append(h('button',{class:'sbtn',onclick:()=>{ SFX.tap(); stickers(); }},h('span',null,'📒'),'내 스티커',h('small',null,n+' / '+STK.length+'개')));
 }
 function world(w){
   Voice.stop(); clearLater(); curScreen={name:'world',w}; markNav(); setNav(true); stars();
-  title(w==='ko'?'한글 나라':'ABC 나라');
+  title(w==='ko'?'한글 나라':w==='ai'?'AI 놀이터':'ABC 나라');
   const v=view(); v.innerHTML='';
-  v.append(mrow(w==='ko'?ART.tri:ART.steg, w==='ko'?'글자가 만나면 소리가 되고, 소리가 모이면 말이 돼요!':'알파벳을 소리 내어 읽고, 단어와 문장을 만들어 봐요!'));
+  v.append(mrow(w==='ko'?ART.tri:w==='ai'?'🪄':ART.steg, w==='ko'?'글자가 만나면 소리가 되고, 소리가 모이면 말이 돼요!':w==='ai'?'그림을 그리고, 이야기를 같이 만들어 봐요!':'알파벳을 소리 내어 읽고, 단어와 문장을 만들어 봐요!'));
   const g=h('div',{class:'games'});
   ORDER[w].forEach(id=>{ const G=GAMES[id]; const lv=G.make?lvOf(id):0;
     g.append(h('button',{class:'gcard '+w,onclick:()=>{ SFX.tap(); openGame(id); }},h('div',{class:'gi'},G.i),
       h('div',null,h('div',{class:'gtitle'},G.t),h('div',{class:'gsub'},G.s),
-        G.make?h('div',{class:'glv'},[1,2,3,4,5].map(n=>h('i',{class:n<=lv?'on':''})),h('span',null,'Lv '+lv+(S.set.fix[id]?' 🔒':''))):h('div',{class:'glv'},h('span',null,'듣고 따라 해요')))));
+        G.make?h('div',{class:'glv'},[1,2,3,4,5].map(n=>h('i',{class:n<=lv?'on':''})),h('span',null,'Lv '+lv+(S.set.fix[id]?' 🔒':''))):h('div',{class:'glv'},h('span',null,G.tip||'듣고 따라 해요')))));
   });
   v.append(g);
 }
@@ -749,6 +766,7 @@ function stickers(){
 function openGame(id){
   const G=GAMES[id]; Voice.unlock();
   if(id==='hg_learn') return learnHg(); if(id==='hg_free') return freeHg(); if(id==='en_learn') return learnEn();
+  if(id==='ai_draw') return aiDraw(); if(id==='ai_story') return aiStory(); if(id==='ai_book') return aiBook();
   startRound(id);
 }
 function startRound(id){
@@ -994,6 +1012,168 @@ function learnEn(){
 }
 
 
+// ================= AI 놀이터 (그림 이야기 · 같이 만드는 동화) =================
+// 진짜 AI: Claude 안에서는 열쇠 없이 Claude가, 앱·웹 주소에서는 부모님이 넣은 Gemini 열쇠로 만들어요. 둘 다 없으면 미리 정한 이야기를 고르면서 이어 가는 간단 모드로 놀아요.
+const AIE=(function(){
+  let samp=null, lim=null, tried=false;
+  async function claudeSample(){ if(tried) return samp; tried=true; try{ if(window.claude&&window.claude.use){ samp=await window.claude.use('sample'); if(samp&&samp.limits){ try{ lim=await samp.limits(); }catch(e){} } } }catch(e){ samp=null; } return samp; }
+  const hasKey=()=>!!(S.aiKey&&String(S.aiKey).trim().length>15);
+  async function mode(){ if(S.aiOff) return 'off'; if(await claudeSample()) return 'claude'; return hasKey()?'gemini':'offline'; }
+  function dataToBlob(d){ const m=/^data:([^;]+);base64,(.*)$/.exec(d||''); if(!m) return null; const bin=atob(m[2]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:m[1]}); }
+  const timeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('시간이 너무 오래 걸려요')),ms))]);
+  async function viaClaude(prompt,img){ const o={cache:false,modelTier:'quick'}; if(img){ if(!(lim&&lim.images)) throw new Error('이 화면에서는 그림을 볼 수 없어요'); o.images=[dataToBlob(img)]; } const r=await samp(prompt,o); return r.text; }
+  async function viaGemini(prompt,img){ const parts=[{text:prompt}]; if(img){ const m=/^data:([^;]+);base64,(.*)$/.exec(img); if(m) parts.push({inline_data:{mime_type:m[1],data:m[2]}}); }
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':String(S.aiKey).trim()},body:JSON.stringify({contents:[{parts:parts}],generationConfig:{temperature:.9,maxOutputTokens:2000}})});
+    if(!r.ok) throw new Error('AI 연결 오류 ('+r.status+')');
+    const j=await r.json(); const t=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts; if(!t||!t.length) throw new Error('답이 비어 있어요'); return t.map(x=>x.text||'').join(''); }
+  async function ask(prompt,img){ const m=await mode(); if(m==='claude') return timeout(viaClaude(prompt,img),40000); if(m==='gemini') return timeout(viaGemini(prompt,img),40000); throw new Error(m==='off'?'AI가 꺼져 있어요':'AI 열쇠가 없어요 (간단 모드)'); }
+  function parse(t){ if(!t) return null; const s=String(t).replace(/```json|```/g,''); const a=s.indexOf('{'), b=s.lastIndexOf('}'); if(a<0||b<=a) return null; try{ return JSON.parse(s.slice(a,b+1)); }catch(e){ return null; } }
+  async function askJson(prompt,img){ for(let k=0;k<2;k++){ const j=parse(await ask(prompt,img)); if(j) return j; } throw new Error('이야기를 읽지 못했어요'); }
+  return {mode,askJson,on:async()=>{ const m=await mode(); return m==='claude'||m==='gemini'; },vision:async()=>{ const m=await mode(); if(m==='claude') return !!(lim&&lim.images); return m==='gemini'; }};
+})();
+const AI_RULE='너는 5살 어린이에게 이야기를 들려주는 다정한 동화 작가야. 쉬운 낱말과 짧은 문장만 써. 말투는 "~했어요", "~이에요" 처럼 다정하게. 무섭거나 슬프거나 위험하거나 폭력적인 내용은 절대 쓰지 마. 영어는 쓰지 마. 이야기는 즐겁고 따뜻하게 끝나야 해. 설명 없이 JSON만 출력해.';
+const AI_THINGS=[['🦖','공룡'],['🚗','자동차'],['🚂','기차'],['🐶','강아지'],['🐱','고양이'],['🐰','토끼'],['🐘','코끼리'],['🚒','소방차'],['✈️','비행기'],['🏠','집'],['🌳','나무'],['🚀','로켓']];
+const AI_TOPICS=[['🦖','공룡 쿵이'],['🚗','자동차 부릉이'],['🚂','기차 칙칙이'],['🐶','강아지 몽이'],['🐰','토끼 깡총이'],['🚀','로켓 슝이']];
+const aiClean=t=>String(t||'').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}️]/gu,'').trim();
+const aiJong=w=>{ const s=String(w), c=s.charCodeAt(s.length-1)-0xAC00; return c>=0&&c<=11171&&c%28!==0; };
+const aiEun=w=>w+(aiJong(w)?'은':'는'), aiGa=w=>w+(aiJong(w)?'이':'가'), aiEul=w=>w+(aiJong(w)?'을':'를');
+function aiSaveBook(b){ const L=S.books||(S.books=[]); b.id=Date.now(); L.unshift(b); while(L.length>12) L.pop(); save(); }
+function aiLoading(text){ const v=view(); v.innerHTML=''; v.append(mrow('🪄',text),h('div',{class:'stage'},h('div',{class:'spin'},'✨'))); }
+function aiOffDraw(name,thing){ const nm=name+(aiJong(name)?'이':''); return {title:thing+' 이야기',pages:[nm+'가 멋진 '+aiEul(thing)+' 그렸어요.','그런데 '+aiEun(thing)+' 그림 속에서 눈을 번쩍 떴어요!',aiEun(thing)+' '+nm+'에게 손을 흔들며 "안녕!" 하고 인사했어요.','둘은 함께 신나게 놀았어요. 정말 즐거운 하루였어요. 끝!']}; }
+function aiOffTurn(topic,picks,step){
+  const t0=picks[0]&&picks[0].t, t1=picks[1]&&picks[1].t, last=picks[2]&&(picks[2].p||picks[2].t);
+  if(step===0) return {sentence:aiGa(topic)+' 아침에 일어났어요. 오늘은 어디로 놀러 갈까요?',options:[{e:'🌳',t:'숲속'},{e:'🌊',t:'바닷가'},{e:'🎠',t:'놀이터'}]};
+  if(step===1) return {sentence:aiEun(topic)+' '+t0+'에 도착했어요. 그런데 저기에서 무언가 반짝반짝 빛나요! 무엇일까요?',options:[{e:'💎',t:'보석'},{e:'🐥',t:'아기 새'},{e:'🎈',t:'풍선'}]};
+  if(step===2) return {sentence:aiEun(topic)+' '+aiEul(t1)+' 발견했어요! 이제 무엇을 할까요?',options:[{e:'🤝',t:'같이 놀기',p:'친구들과 같이 놀았어요'},{e:'🎵',t:'노래하기',p:'신나게 노래를 불렀어요'},{e:'💃',t:'춤추기',p:'덩실덩실 춤을 췄어요'}]};
+  return {sentence:'그래서 '+aiEun(topic)+' '+last+'. 모두 신나게 웃었어요. 정말 행복한 하루였어요. 끝!',options:[],end:true};
+}
+function aiStoryPrompt(topic,sents,picks,step){
+  const hist=sents.map((s,i)=>(i+1)+'. '+s).join('\n'), last=step>=3;
+  return AI_RULE+'\n주인공: '+topic+'. 이야기를 듣는 아이 이름: '+S.name+'.\n지금까지의 이야기:\n'+(hist||'(아직 없음)')+(picks.length?'\n아이가 방금 고른 것: '+picks[picks.length-1].t:'')+'\n'+(
+    step===0?'이야기의 첫 장면을 한두 문장으로 써줘. 마지막은 아이에게 "~할까요?" 하고 묻는 문장이어야 해. 아이가 고를 선택지 3개를 줘.':
+    last?'아이가 고른 것을 넣어서 이야기를 따뜻하게 마무리하는 두세 문장을 써줘. 마지막은 "끝!"으로 끝내. options는 빈 배열이야.':
+    '아이가 고른 것을 넣어서 다음 장면을 한두 문장으로 써줘. 마지막은 아이에게 "~할까요?" 하고 묻는 문장이어야 해. 선택지 3개를 줘.')+
+    '\nJSON 형식: {"title":"이야기 제목 10자 이내","sentence":"...","options":[{"e":"이모지 1개","t":"짧은 말 6자 이내"}]}';
+}
+function aiNormTurn(j,last){ if(!j||typeof j.sentence!=='string'||!j.sentence.trim()) return null; const o=(Array.isArray(j.options)?j.options:[]).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).slice(0,3).map(x=>({e:String(x.e||'⭐').slice(0,4),t:x.t.trim().slice(0,12)})); if(!last&&o.length<2) return null; return {title:typeof j.title==='string'?j.title.trim().slice(0,14):'',sentence:j.sentence.trim(),options:last?[]:o,end:last}; }
+// ---- 책 읽기 ----
+function aiRead(book,isNew){
+  Voice.stop(); clearLater(); curScreen={name:'learn',gid:book.kind==='story'?'ai_story':'ai_draw'}; markNav(); title(book.title||'이야기'); setNav(true);
+  const v=view(); v.innerHTML=''; let i=0; const P=book.pages; const st=h('div',{class:'stage'}); v.append(st);
+  function draw(){ st.innerHTML=''; const paper=h('div',{class:'paper'});
+    if(i===0&&book.img){ const im=document.createElement('img'); im.src=book.img; im.alt='내가 그린 그림'; paper.append(im); } else paper.append(h('div',{class:'pic',style:{fontSize:'72px'}},book.emoji||'📖'));
+    paper.append(h('div',null,P[i]));
+    st.append(h('div',{class:'dots'},P.map((_,k)=>h('i',{class:k<i?'done':k===i?'cur':''}))),paper);
+    st.append(h('div',{class:'nav'},
+      h('button',{class:'ib',onclick:()=>{ if(i>0){ i--; SFX.tap(); draw(); } }},'◀'),
+      h('button',{class:'speak',onclick:()=>{ Voice.unlock(); SFX.tap(); Voice.seq([aiClean(P[i])]); }},h('b',null,'🔊'),'듣기'),
+      h('button',{class:'ib',onclick:()=>{ if(i<P.length-1){ i++; SFX.tap(); draw(); } }},'▶')));
+    if(i===P.length-1){
+      if(isNew&&!book.rewarded){ book.rewarded=true; S.stars+=1; stars(); save(); SFX.win(); burst(paper); st.append(h('div',{class:'lvmsg'},'🎁 동화를 끝까지 봐서 별을 1개 받았어요!')); }
+      st.append(h('div',{class:'btnrow'},h('button',{class:'sm pri',onclick:()=>{ SFX.tap(); if(book.kind==='story') aiStory(); else aiDraw(); }},'🔁 또 만들기'),h('button',{class:'sm',onclick:()=>{ SFX.tap(); aiBook(); }},'📚 내 동화책'),h('button',{class:'sm',onclick:()=>{ SFX.tap(); world('ai'); }},'🏠 나가기')));
+    }
+    Voice.seq([aiClean(P[i])]); }
+  draw();
+}
+// ---- 그림 이야기 ----
+function aiDraw(){
+  Voice.stop(); clearLater(); const me=curScreen={name:'learn',gid:'ai_draw'}; markNav(); title('그림 이야기'); setNav(true);
+  const v=view(); v.innerHTML=''; v.append(mrow('🪄','그림을 그려 주세요! 그 그림으로 동화를 만들어 줄게요.'));
+  const st=h('div',{class:'stage'}); v.append(st);
+  const cv=document.createElement('canvas'); cv.width=640; cv.height=440; cv.className='cv'; st.append(cv);
+  const x=cv.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,640,440); x.lineCap='round'; x.lineJoin='round';
+  let color='#27305a', size=8, drawing=false, drew=false, lx=0, ly=0;
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*440/r.height]; };
+  cv.addEventListener('pointerdown',e=>{ e.preventDefault(); Voice.unlock(); drawing=true; drew=true; const p=pos(e); lx=p[0]; ly=p[1]; try{ cv.setPointerCapture(e.pointerId); }catch(_){} x.fillStyle=color; x.beginPath(); x.arc(lx,ly,size/2,0,7); x.fill(); });
+  cv.addEventListener('pointermove',e=>{ if(!drawing) return; e.preventDefault(); const p=pos(e); x.strokeStyle=color; x.lineWidth=size; x.beginPath(); x.moveTo(lx,ly); x.lineTo(p[0],p[1]); x.stroke(); lx=p[0]; ly=p[1]; });
+  const stop=()=>{ drawing=false; }; cv.addEventListener('pointerup',stop); cv.addEventListener('pointercancel',stop); cv.addEventListener('pointerleave',stop);
+  const pal=h('div',{class:'pal'}); st.append(pal); const sws=[];
+  ['#27305a','#ff5c5c','#ff9f1c','#ffd23f','#2fbf71','#2f9bff','#8e6cf0','#8b5a2b'].forEach((c,k)=>{ const b=h('button',{class:'sw'+(k===0?' on':''),'aria-label':'색깔',style:{background:c},onclick:()=>{ SFX.pop(); color=c; sws.forEach(s=>s.classList.remove('on')); b.classList.add('on'); }}); sws.push(b); pal.append(b); });
+  const row=h('div',{class:'btnrow'}); st.append(row);
+  row.append(h('button',{class:'sm',onclick:()=>{ SFX.tap(); size=size===8?18:8; toast(size===8?'가는 붓이에요':'굵은 붓이에요'); }},'🖌️ 굵기'),
+    h('button',{class:'sm',onclick:()=>{ SFX.tap(); x.fillStyle='#fff'; x.fillRect(0,0,640,440); drew=false; }},'🧽 지우기'));
+  const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.style.display='none'; st.append(fi);
+  fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const url=URL.createObjectURL(f), im=new Image(); im.onload=()=>{ x.fillStyle='#fff'; x.fillRect(0,0,640,440); const s=Math.min(640/im.width,440/im.height), w=im.width*s, hh=im.height*s; x.drawImage(im,(640-w)/2,(440-hh)/2,w,hh); drew=true; URL.revokeObjectURL(url); toast('사진을 불러왔어요'); }; im.onerror=()=>{ toast('사진을 열지 못했어요'); }; im.src=url; fi.value=''; };
+  row.append(h('button',{class:'sm',onclick:()=>{ SFX.tap(); fi.click(); }},'📷 사진으로 하기'));
+  st.append(h('button',{class:'sm pri',style:{fontSize:'26px',padding:'14px 28px'},onclick:()=>{ SFX.tap(); go(); }},'✨ 이야기 만들기'));
+  Voice.seq(['그림을 그려 주세요. 다 그리면 이야기 만들기를 눌러요.']);
+  function thumb(){ const c=document.createElement('canvas'); c.width=240; c.height=165; c.getContext('2d').drawImage(cv,0,0,240,165); return c.toDataURL('image/jpeg',.6); }
+  function nameIt(th,msg){ const vv=view(); vv.innerHTML=''; vv.append(mrow('🤔',msg||'무엇을 그렸어요? 눌러서 알려 주세요!')); const g=h('div',{class:'opts n3'});
+    AI_THINGS.forEach(([e,n])=>g.append(h('button',{class:'opt txt',onclick:()=>{ SFX.pop(); const r=aiOffDraw(S.name,n); const book={kind:'draw',title:r.title,pages:r.pages,img:th,emoji:e,date:Date.now()}; aiSaveBook(book); aiRead(book,true); }},h('b',null,e),n)));
+    vv.append(g); Voice.seq(['무엇을 그렸어요? 눌러서 알려 주세요.']); }
+  async function go(){
+    if(!drew){ toast('먼저 그림을 그리거나 사진을 골라요'); return; }
+    const img=cv.toDataURL('image/jpeg',.7), th=thumb(); aiLoading('그림을 보고 있어요…'); Voice.seq(['그림을 보고 있어요. 잠깐만 기다려요.']);
+    let res=null, msg='';
+    try{ if(!(await AIE.vision())) throw new Error('offline');
+      const j=await AIE.askJson(AI_RULE+'\n이 그림은 '+S.name+'(5살)이 그렸어. 그림에 무엇이 있는지 잘 보고, 그 그림을 주인공으로 한 4쪽짜리 짧은 동화를 만들어줘. 그림이 잘 안 보이면 재미있게 상상해서 써줘. 각 쪽은 1~2문장이고, 첫 쪽에 아이 이름을 넣어줘.\nJSON 형식: {"title":"제목 10자 이내","pages":["1쪽","2쪽","3쪽","4쪽"]}',img);
+      const pg=(Array.isArray(j.pages)?j.pages:[]).filter(s=>typeof s==='string'&&s.trim()).map(s=>s.trim()).slice(0,5);
+      if(pg.length>=3) res={title:(typeof j.title==='string'&&j.title.trim()?j.title.trim():'내 그림 이야기').slice(0,14),pages:pg}; else throw new Error('짧아요');
+    }catch(e){ msg=(e&&e.message)||''; }
+    if(curScreen!==me) return;
+    if(res){ const book={kind:'draw',title:res.title,pages:res.pages,img:th,emoji:'🎨',date:Date.now()}; aiSaveBook(book); aiRead(book,true); }
+    else nameIt(th,msg&&msg!=='offline'?'AI가 그림을 잘 못 봤어요. 무엇을 그렸는지 알려 주세요!':null);
+  }
+}
+// ---- 같이 만드는 동화 ----
+function aiStory(){
+  Voice.stop(); clearLater(); const me=curScreen={name:'learn',gid:'ai_story'}; markNav(); title('같이 만드는 동화'); setNav(true);
+  const v=view(); v.innerHTML=''; v.append(mrow('🪄','어떤 친구의 이야기를 만들까요?'));
+  const g=h('div',{class:'opts n3'}); AI_TOPICS.forEach(([e,n])=>g.append(h('button',{class:'opt txt',onclick:()=>{ SFX.tap(); Voice.unlock(); run(n,e); }},h('b',null,e),n))); v.append(g);
+  Voice.seq(['어떤 친구의 이야기를 만들까요?']);
+  async function run(topic,emoji){
+    const sents=[], picks=[]; let ttl='';
+    for(let step=0;step<4;step++){
+      const online=await AIE.on(); let t=null;
+      if(online){ aiLoading('이야기를 만들고 있어요…'); try{ t=aiNormTurn(await AIE.askJson(aiStoryPrompt(topic,sents,picks,step)),step>=3); }catch(e){ t=null; } }
+      if(curScreen!==me) return;
+      if(!t) t=aiOffTurn(topic,picks,step);
+      sents.push(t.sentence); if(t.title) ttl=t.title;
+      const vv=view(); vv.innerHTML=''; const sg=h('div',{class:'stage'}); vv.append(sg);
+      sg.append(h('div',{class:'paper'},h('div',{class:'pic',style:{fontSize:'64px'}},emoji),sents.map((s,k)=>h('p',{class:k===sents.length-1?'cur':'old'},s))));
+      sg.append(speakBtn(()=>Voice.seq([aiClean(t.sentence)]),'다시 듣기'));
+      Voice.seq([aiClean(t.sentence)]);
+      if(t.end||!t.options.length){
+        const book={kind:'story',title:ttl||(topic+' 이야기'),pages:sents.slice(),emoji:emoji,date:Date.now()}; aiSaveBook(book);
+        sg.append(h('div',{class:'lvmsg'},'🎉 동화책이 완성됐어요!'),h('button',{class:'sm pri',style:{fontSize:'26px',padding:'14px 28px'},onclick:()=>{ SFX.tap(); aiRead(book,true); }},'📖 동화책으로 보기'));
+        return;
+      }
+      const pick=await new Promise(res=>{
+        const opts=h('div',{class:'opts n'+t.options.length}); sg.append(opts);
+        t.options.forEach(o=>opts.append(h('button',{class:'opt txt',onclick:()=>{ SFX.pop(); res(o); }},h('b',null,o.e),o.t)));
+        const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(online&&SR){ const ring=h('div',{class:'ring'},'🎤'); sg.append(h('div',{class:'meaning'},'🎤를 누르고 말해도 돼요'),h('button',{style:{display:'contents'},onclick:()=>{ try{ Voice.stop(); const rec=new SR(); rec.lang='ko-KR'; rec.interimResults=false; rec.maxAlternatives=1; ring.classList.add('go');
+          rec.onresult=e=>{ ring.classList.remove('go'); const tx=String(e.results[0][0].transcript||'').trim().slice(0,20); if(tx) res({e:'🗣️',t:tx}); };
+          rec.onerror=()=>{ ring.classList.remove('go'); toast('잘 못 들었어요. 그림을 눌러 골라 봐요'); }; rec.onend=()=>ring.classList.remove('go'); rec.start(); }catch(e){ toast('이 기기에서는 말하기를 쓸 수 없어요'); } }},ring)); }
+      });
+      picks.push(pick);
+    }
+  }
+}
+// ---- 내 동화책 ----
+function aiBook(){
+  Voice.stop(); clearLater(); curScreen={name:'learn',gid:'ai_book'}; markNav(); title('내 동화책'); setNav(true);
+  const v=view(); v.innerHTML=''; const L=S.books||[];
+  v.append(mrow('📚',L.length?'지금까지 만든 동화책이에요! 눌러서 읽어 봐요.':'아직 동화책이 없어요. 그림을 그리거나 이야기를 만들어 봐요!'));
+  const g=h('div',{class:'games'});
+  L.forEach(b=>{ let th; if(b.img){ th=document.createElement('img'); th.src=b.img; th.alt=''; th.className='bk'; } else th=h('div',{class:'gi'},b.emoji||'📖');
+    g.append(h('button',{class:'gcard ai',onclick:()=>{ SFX.tap(); aiRead(b,false); }},th,h('div',null,h('div',{class:'gtitle'},b.title),h('div',{class:'gsub'},b.pages.length+'쪽 · '+(b.kind==='draw'?'그림 이야기':'같이 만든 동화'))))); });
+  v.append(g);
+}
+// ---- 부모님 설정: AI ----
+function aiPanel(v){
+  const p=h('div',{class:'panel'},h('h3',null,'AI 놀이터 설정')); v.append(p);
+  const st=h('p',null,'AI 상태를 확인하는 중…'); p.append(st);
+  const refresh=()=>AIE.mode().then(m=>{ st.textContent=m==='claude'?'지금은 Claude가 이야기를 만들어요. (Claude 안에서 열었을 때만 열쇠 없이 쓸 수 있어요)':m==='gemini'?'Gemini 열쇠로 진짜 AI가 이야기를 만들어요.':m==='off'?'AI를 껐어요. 간단 모드로 놀아요.':'AI 열쇠가 없어서 간단 모드로 놀아요. (미리 정한 이야기를 고르면서 이어 가요)'; });
+  refresh();
+  const on=h('input',{type:'checkbox',onchange:e=>{ S.aiOff=!e.target.checked; save(); refresh(); }}); on.checked=!S.aiOff;
+  const key=h('input',{type:'password',value:S.aiKey||'',placeholder:'Gemini API 열쇠 (선택)',onchange:e=>{ S.aiKey=e.target.value.trim(); save(); refresh(); toast('저장했어요'); }});
+  const res=h('p',{class:'warn'},'');
+  p.append(h('label',null,on,'AI로 이야기 만들기'),h('label',null,'Gemini API 열쇠 (앱·웹 주소용)'),key,
+    h('p',null,'앱(APK)이나 웹 주소로 열 때는 aistudio.google.com 에서 무료 열쇠를 받아 넣으면 진짜 AI로 그림을 보고 이야기를 만들어요. 열쇠가 없으면 간단 모드로 놀아요. 열쇠는 이 폰 안에만 저장돼요.'),
+    h('button',{class:'sm',onclick:async()=>{ res.textContent='시험 중…'; try{ const j=await AIE.askJson('JSON만 출력해: {"ok":true,"msg":"안녕"}'); res.textContent='✔ AI가 대답했어요: '+(j.msg||'ok'); }catch(e){ res.textContent='✘ '+((e&&e.message)||e); } }},'🧪 AI 시험'),res);
+}
+
 // ================= 소리 진단 =================
 function diag(host){
   const box=h('div',{class:'panel',style:{background:'#f5f8ff'}}); host.append(box);
@@ -1052,6 +1232,7 @@ function panel(){
     det('PC',h('p',null,'엣지는 "SunHi Online (Natural)" 한국어 목소리가 가장 자연스러워요. 크롬은 위 목록에서 "Google 한국어"를 골라요. 윈도우는 설정 → 시간 및 언어 → 음성 → 음성 추가에서 한국어를 설치해요.')),
     det('설치했는데도 안 나와요',h('p',null,'① 폰을 껐다 켠 뒤 크롬을 완전히 종료하고 다시 열어요. ② 위 "소리 진단"을 눌러 "마지막 오류"를 확인해요. ③ 크롬 말고 놀이방 앱(APK)으로 열면 폰의 음성 엔진을 직접 써서 더 잘 나와요.')));
   // 난이도
+  aiPanel(v);
   const dp=h('div',{class:'panel'},h('h3',null,'놀이 단계 (난이도)'),h('p',null,'기본은 자동이에요. 한 판을 잘 마치면 단계가 올라가고, 어려워하면 한 단계 내려가요. 고정하면 그 단계로만 놀아요.')); v.append(dp);
   ['ko','en'].forEach(w=>ORDER[w].filter(id=>GAMES[id].make).forEach(id=>{ const p=prog(id); const sel=h('select',{onchange:e=>{ const x=+e.target.value; if(x) S.set.fix[id]=x; else delete S.set.fix[id]; save(); }},h('option',{value:'0'},'자동 (Lv '+p.lv+')'),[1,2,3,4,5].map(n=>h('option',{value:n},'Lv '+n+' 고정'))); sel.value=String(S.set.fix[id]||0);
     dp.append(h('div',{class:'lvrow'},h('div',{class:'nm'},(w==='ko'?'한글 · ':'ABC · ')+GAMES[id].t),h('small',null,p.total?Math.round(p.right/p.total*100)+'% ('+p.rounds+'판)':'아직 안 했어요'),sel)); }));
