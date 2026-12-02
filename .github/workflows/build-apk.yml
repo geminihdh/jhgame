@@ -38,7 +38,9 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: 안드로이드 프로젝트 만들기
-        run: npx cap add android
+        run: |
+          rm -rf android
+          npx cap add android
 
       - name: 이 앱에 필요한 안드로이드 설정 넣기
         run: node scripts/prepare-android.mjs
